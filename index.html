@@ -139,7 +139,7 @@ function updateAccount(session) {
     session ? 'none' : 'block';
 
   document.getElementById('authConfirm').style.display =
-    session || authMode === 'signin' ? 'none' : 'block';
+    session ? 'none' : (authMode === 'signup' ? 'block' : 'none');
 
   document.getElementById('authSubmit').style.display =
     session ? 'none' : 'inline-block';
