@@ -30,7 +30,12 @@
 <nav class="bottom"><div class="nav"><button class="active" data-page="home" onclick="go('home',this)"><span class="ni">⌂</span>Home</button><button data-page="market" onclick="go('market',this)"><span class="ni">▱</span>Market</button><button data-page="orders" onclick="go('orders',this)"><span class="ni">▤</span>Orders</button><button data-page="wallet" onclick="go('wallet',this)"><span class="ni">▣</span>Wallet</button><button data-page="account" onclick="go('account',this)"><span class="ni">♙</span>Account</button></div></nav>
 </div>
 <div class="modalback" id="modal"><div class="modal"><h3>Add funds</h3><p style="color:#697579;margin-top:0">Wallet funding will be connected to a secure Nigerian payment gateway later.</p><div class="field"><label>Amount (₦)</label><input type="number" min="100" placeholder="e.g. 5000" id="amount"></div><button class="primary" onclick="demoFund()">Continue (demo only)</button> <button onclick="closeWallet()" style="background:#edf0f1;padding:12px;border-radius:10px">Cancel</button><div class="notice">Prototype only: this does not charge you or add real money.</div></div></div><div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+const SUPABASE_URL = "https://irfwbphhwiioxfogkeda.supabase.co";
+const SUPABASE_KEY = "sb_publishable_rZypxW3Im6W7_8vKY8I3-w_m5LwTXTE";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const products=[{icon:'✦',tag:'DIGITAL SERVICE',cat:'Digital services',name:'Digital Service Starter Package',price:3500,stock:'Available'},{icon:'✎',tag:'DESIGN',cat:'Design',name:'Social Media Design Pack',price:1500,stock:'Available'},{icon:'▶',tag:'MEDIA',cat:'Media',name:'Short-form Video Editing',price:4500,stock:'Available'},{icon:'☁',tag:'SUBSCRIPTION',cat:'Subscriptions',name:'Productivity Subscription Setup',price:2500,stock:'Available'}];
 const orders=[{id:'#NX1001',date:'Sample order · Demo',amount:3500,status:'Completed'},{id:'#NX1002',date:'Sample order · Demo',amount:1500,status:'Processing'}];
 const money=n=>'₦'+n.toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
