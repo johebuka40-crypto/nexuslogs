@@ -25,7 +25,28 @@
 <section class="page" id="market"><div class="section"><h2>Marketplace</h2><span class="category">Digital products & services</span></div><div class="products" id="allproducts"></div></section>
 <section class="page" id="orders"><div class="section"><h2>My Orders</h2></div><div class="orders" id="allorders"></div></section>
 <section class="page" id="wallet"><div class="section"><h2>My Wallet</h2></div><div class="wallet"><div class="mutedlight">Available balance</div><div class="balance" id="balance2">₦0.00</div><button class="add" onclick="openWallet()">＋ Add Funds</button></div><div class="section"><h2>Transactions</h2></div><div class="empty" id="transactions">No wallet transactions yet.</div></section>
-<section class="page" id="account"><div class="section"><h2>My Account</h2></div><div class="empty"><div style="font-size:38px">♙</div><strong>Customer account</strong><p>Profile, sign-in and account settings will be connected in the live website.</p><button class="primary" onclick="showToast('Account sign-in will be added in the next build stage.')">Sign in / Register</button></div></section>
+<section class="page" id="account">
+<div class="section"><h2>My Account</h2></div>
+<div class="empty" id="authPanel">
+<strong>Customer account</strong>
+<p id="authMessage">Sign in or create an account.</p>
+<div class="field">
+<label>Email address</label>
+<input id="authEmail" type="email" placeholder="Enter email">
+</div>
+<div class="field">
+<label>Password</label>
+<input id="authPassword" type="password" placeholder="Enter password">
+</div>
+<div class="field" id="confirmField" style="display:none">
+<label>Confirm password</label>
+<input id="authConfirm" type="password" placeholder="Confirm password">
+</div>
+<button class="primary" id="authSubmit" onclick="submitAuth()">Sign in</button>
+<button class="primary" id="authMode" onclick="toggleAuthMode()">Create account</button>
+<button id="authLogout" onclick="logout()" style="display:none">Sign out</button>
+</div>
+</section>
 </main>
 <nav class="bottom"><div class="nav"><button class="active" data-page="home" onclick="go('home',this)"><span class="ni">⌂</span>Home</button><button data-page="market" onclick="go('market',this)"><span class="ni">▱</span>Market</button><button data-page="orders" onclick="go('orders',this)"><span class="ni">▤</span>Orders</button><button data-page="wallet" onclick="go('wallet',this)"><span class="ni">▣</span>Wallet</button><button data-page="account" onclick="go('account',this)"><span class="ni">♙</span>Account</button></div></nav>
 </div>
@@ -45,6 +66,95 @@ function go(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.to
 function filterCat(c){go('market');document.getElementById('allproducts').innerHTML=products.filter(p=>p.cat===c).map(card).join('')||'<div class="empty">No products in this category yet.</div>'}
 function openWallet(){document.getElementById('modal').classList.add('show')}function closeWallet(){document.getElementById('modal').classList.remove('show')}
 function demoFund(){const a=Number(document.getElementById('amount').value);if(!a||a<100){showToast('Enter an amount of at least ₦100.');return}closeWallet();showToast('Demo only — no payment was made.');document.getElementById('amount').value=''}
+let authMode = 'signin';
+
+function toggleAuthMode() {
+  authMode = authMode === 'signin' ? 'signup' : 'signin';
+  document.getElementById('authSubmit').textContent =
+    authMode === 'signin' ? 'Sign in' : 'Create account';
+  document.getElementById('authMode').textContent =
+    authMode === 'signin' ? 'Create account' : 'I already have an account';
+  document.getElementById('confirmField').style.display =
+    authMode === 'signup' ? 'block' : 'none';
+}
+
+async function submitAuth() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const confirm = document.getElementById('authConfirm').value;
+
+  if (!email || !password) {
+    showToast('Enter your email and password.');
+    return;
+  }
+
+  if (password.length < 6) {
+    showToast('Password must be at least 6 characters.');
+    return;
+  }
+
+  if (authMode === 'signup' && password !== confirm) {
+    showToast('Passwords do not match.');
+    return;
+  }
+
+  try {
+    let result;
+
+    if (authMode === 'signup') {
+      result = await db.auth.signUp({ email, password });
+    } else {
+      result = await db.auth.signInWithPassword({ email, password });
+    }
+
+    if (result.error) throw result.error;
+
+    showToast(authMode === 'signup'
+      ? 'Account created. Check your email if confirmation is required.'
+      : 'Login successful.');
+
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+  if (error) showToast(error.message);
+  else showToast('Signed out successfully.');
+}
+
+function updateAccount(session) {
+  document.getElementById('authMessage').textContent =
+    session ? 'Signed in as ' + session.user.email :
+    'Sign in or create an account.';
+
+  document.getElementById('authLogout').style.display =
+    session ? 'inline-block' : 'none';
+
+  document.getElementById('authEmail').style.display =
+    session ? 'none' : 'block';
+
+  document.getElementById('authPassword').style.display =
+    session ? 'none' : 'block';
+
+  document.getElementById('authConfirm').style.display =
+    session || authMode === 'signin' ? 'none' : 'block';
+
+  document.getElementById('authSubmit').style.display =
+    session ? 'none' : 'inline-block';
+
+  document.getElementById('authMode').style.display =
+    session ? 'none' : 'inline-block';
+}
+
+db.auth.getSession().then(({ data }) => {
+  updateAccount(data.session);
+});
+
+db.auth.onAuthStateChange((event, session) => {
+  updateAccount(session);
+});
 function showToast(s){const t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 </script>
 </body></html>
